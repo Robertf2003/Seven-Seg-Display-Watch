@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "MC14511.h"
 
 /* USER CODE END Includes */
 
@@ -90,14 +91,29 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  MC14511GpioConfig_t gpio_config = {
+		  .aPin = MC14511_A_PIN_Pin,
+		  .bPin = MC14511_B_PIN_Pin,
+		  .cPin = MC14511_C_PIN_Pin,
+		  .dPin = MC14511_D_PIN_Pin,
+		  .aPort = MC14511_A_PIN_GPIO_Port,
+		  .bPort = MC14511_B_PIN_GPIO_Port,
+		  .cPort = MC14511_C_PIN_GPIO_Port,
+		  .dPort = MC14511_D_PIN_GPIO_Port,
+  };
+
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  uint8_t i = 0;
   while (1)
   {
     /* USER CODE END WHILE */
+	display_char(&gpio_config, (SevenSegDisplayOptionsEnum)(i%11));
+	i++;
+	HAL_Delay(1000);
 
     /* USER CODE BEGIN 3 */
   }
@@ -206,27 +222,27 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, MC14511_LE_PIN_Pin|LD3_Pin|MC14511_B_PIN_Pin|MC14511_C_PIN_Pin
-                          |MC14511_D_PIN_Pin|MC14511_A_PIN_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, Cathode_1_Pin|Cathode_2_Pin|Cathode_3_Pin|Cathode_4_Pin
+                          |MC14511_A_PIN_Pin|MC14511_D_PIN_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, MC14511_BI_PIN_Pin|MC14511_LT_PIN_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, LD3_Pin|MC14511_B_PIN_Pin|MC14511_C_PIN_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : MC14511_LE_PIN_Pin LD3_Pin MC14511_B_PIN_Pin MC14511_C_PIN_Pin
-                           MC14511_D_PIN_Pin MC14511_A_PIN_Pin */
-  GPIO_InitStruct.Pin = MC14511_LE_PIN_Pin|LD3_Pin|MC14511_B_PIN_Pin|MC14511_C_PIN_Pin
-                          |MC14511_D_PIN_Pin|MC14511_A_PIN_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : MC14511_BI_PIN_Pin MC14511_LT_PIN_Pin */
-  GPIO_InitStruct.Pin = MC14511_BI_PIN_Pin|MC14511_LT_PIN_Pin;
+  /*Configure GPIO pins : Cathode_1_Pin Cathode_2_Pin Cathode_3_Pin Cathode_4_Pin
+                           MC14511_A_PIN_Pin MC14511_D_PIN_Pin */
+  GPIO_InitStruct.Pin = Cathode_1_Pin|Cathode_2_Pin|Cathode_3_Pin|Cathode_4_Pin
+                          |MC14511_A_PIN_Pin|MC14511_D_PIN_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : LD3_Pin MC14511_B_PIN_Pin MC14511_C_PIN_Pin */
+  GPIO_InitStruct.Pin = LD3_Pin|MC14511_B_PIN_Pin|MC14511_C_PIN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
 /* USER CODE BEGIN MX_GPIO_Init_2 */
 /* USER CODE END MX_GPIO_Init_2 */
