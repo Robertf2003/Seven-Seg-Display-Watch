@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "MC14511.h"
+#include "WatchSegmentDisplays.h"
 
 /* USER CODE END Includes */
 
@@ -41,10 +42,33 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
+int i = 0;
+SevenSegDisplayOptionsEnum sev_arr[4];
+MC14511GpioConfig_t mc14511_gpio_config = {
+	  .aPin = MC14511_A_PIN_Pin,
+	  .bPin = MC14511_B_PIN_Pin,
+	  .cPin = MC14511_C_PIN_Pin,
+	  .dPin = MC14511_D_PIN_Pin,
+	  .aPort = MC14511_A_PIN_GPIO_Port,
+	  .bPort = MC14511_B_PIN_GPIO_Port,
+	  .cPort = MC14511_C_PIN_GPIO_Port,
+	  .dPort = MC14511_D_PIN_GPIO_Port,
+};
 
+WatchSegmentsGpioConfig_t watch_segment_gpio_config = {
+	  .hoursTensPort = Cathode_1_GPIO_Port,
+	  .hoursTensPin = Cathode_1_Pin,
+	  .hoursOnesPort = Cathode_2_GPIO_Port,
+	  .hoursOnesPin = Cathode_2_Pin,
+	  .secondsTensPort = Cathode_3_GPIO_Port,
+	  .secondsTensPin = Cathode_3_Pin,
+	  .secondsOnesPort = Cathode_4_GPIO_Port,
+	  .secondsOnesPin = Cathode_4_Pin,
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,32 +114,47 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART2_UART_Init();
-  /* USER CODE BEGIN 2 */
-  MC14511GpioConfig_t gpio_config = {
-		  .aPin = MC14511_A_PIN_Pin,
-		  .bPin = MC14511_B_PIN_Pin,
-		  .cPin = MC14511_C_PIN_Pin,
-		  .dPin = MC14511_D_PIN_Pin,
-		  .aPort = MC14511_A_PIN_GPIO_Port,
-		  .bPort = MC14511_B_PIN_GPIO_Port,
-		  .cPort = MC14511_C_PIN_GPIO_Port,
-		  .dPort = MC14511_D_PIN_GPIO_Port,
-  };
 
+  init_watch_segment_displays(&mc14511_gpio_config,
+		  &watch_segment_gpio_config);
+  /* USER CODE BEGIN 2 */
+  int time_in_seconds = 7800;
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  uint8_t i = 0;
+  const int seconds_in_a_hour = 3600;
+  const int seconds_in_a_minute = 60;
+  int hours = 0;
+  int minutes = 0;
+
   while (1)
   {
-    /* USER CODE END WHILE */
-	display_char(&gpio_config, (SevenSegDisplayOptionsEnum)(i%11));
-	i++;
-	HAL_Delay(1000);
+	int temp = time_in_seconds;
+	hours = 0;
+	minutes = 0;
+	/* USER CODE END WHILE */
+	while(temp >= seconds_in_a_hour) {
+		hours++;
+		temp -= seconds_in_a_hour;
+	}
+	while(temp > seconds_in_a_minute) {
+		minutes++;
+		temp -= seconds_in_a_minute;
+	}
+
+	sev_arr[0] = (SevenSegDisplayOptionsEnum)(hours/10);
+	sev_arr[1] = (SevenSegDisplayOptionsEnum)(hours%10);
+	sev_arr[2] = (SevenSegDisplayOptionsEnum)(minutes/10);
+	sev_arr[3] = (SevenSegDisplayOptionsEnum)(minutes%10);
 
     /* USER CODE BEGIN 3 */
+	displayNumbers(sev_arr);
+	HAL_Delay(1000);
+	time_in_seconds++;
+
+
   }
   /* USER CODE END 3 */
 }
@@ -169,6 +208,8 @@ void SystemClock_Config(void)
     Error_Handler();
   }
 }
+
+
 
 /**
   * @brief USART2 Initialization Function
@@ -249,6 +290,8 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+
 
 /* USER CODE END 4 */
 
