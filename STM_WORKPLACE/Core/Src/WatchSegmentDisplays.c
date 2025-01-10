@@ -15,11 +15,12 @@
 //function prototypes
 static void MX_TIM2_Init(void);
 
+extern TIM_HandleTypeDef htim2;
+
 static MC14511GpioConfig_t * m_mc14511_gpio_config;
 static WatchSegmentsGpioConfig_t * m_watch_segement_gpio_config;
 static SevenSegDisplayOptionsEnum m_digits_to_display[TIME_DIGIT_LENGTH];
 
-TIM_HandleTypeDef htim2;
 void init_watch_segment_displays(MC14511GpioConfig_t *mc14511_gpio_config,
 		WatchSegmentsGpioConfig_t *watch_segement_gpio_config) {
 	m_mc14511_gpio_config = mc14511_gpio_config;
