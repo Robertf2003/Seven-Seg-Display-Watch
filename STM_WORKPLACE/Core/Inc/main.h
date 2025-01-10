@@ -49,6 +49,8 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -57,14 +59,20 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define Cathode_1_Pin GPIO_PIN_1
+#define Cathode_1_GPIO_Port GPIOA
 #define VCP_TX_Pin GPIO_PIN_2
 #define VCP_TX_GPIO_Port GPIOA
-#define MC14511_LE_PIN_Pin GPIO_PIN_1
-#define MC14511_LE_PIN_GPIO_Port GPIOB
-#define MC14511_BI_PIN_Pin GPIO_PIN_8
-#define MC14511_BI_PIN_GPIO_Port GPIOA
-#define MC14511_LT_PIN_Pin GPIO_PIN_11
-#define MC14511_LT_PIN_GPIO_Port GPIOA
+#define Cathode_2_Pin GPIO_PIN_3
+#define Cathode_2_GPIO_Port GPIOA
+#define Cathode_3_Pin GPIO_PIN_4
+#define Cathode_3_GPIO_Port GPIOA
+#define Cathode_4_Pin GPIO_PIN_5
+#define Cathode_4_GPIO_Port GPIOA
+#define MC14511_A_PIN_Pin GPIO_PIN_8
+#define MC14511_A_PIN_GPIO_Port GPIOA
+#define MC14511_D_PIN_Pin GPIO_PIN_11
+#define MC14511_D_PIN_GPIO_Port GPIOA
 #define TMS_Pin GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA
 #define TCK_Pin GPIO_PIN_14
@@ -77,10 +85,6 @@ void Error_Handler(void);
 #define MC14511_B_PIN_GPIO_Port GPIOB
 #define MC14511_C_PIN_Pin GPIO_PIN_5
 #define MC14511_C_PIN_GPIO_Port GPIOB
-#define MC14511_D_PIN_Pin GPIO_PIN_6
-#define MC14511_D_PIN_GPIO_Port GPIOB
-#define MC14511_A_PIN_Pin GPIO_PIN_7
-#define MC14511_A_PIN_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
