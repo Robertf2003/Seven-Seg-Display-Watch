@@ -16,6 +16,24 @@ typedef struct {
 	uint16_t secondsTensPin;
 	GPIO_TypeDef *secondsOnesPort;
 	uint16_t secondsOnesPin;
+	// YEAR ports and pins
+	GPIO_TypeDef *yearsThousandsPort;
+	uint16_t yearsThousandsPin;
+	GPIO_TypeDef *yearsHundredsPort;
+	uint16_t yearsHundredsPin;
+	GPIO_TypeDef *yearsTensPort;
+	uint16_t yearsTensPin;
+	GPIO_TypeDef *yearsOnesPort;
+	uint16_t yearsOnesPin;
+	// MONTHS AND DAYS ports and pins
+	GPIO_TypeDef *monthsTensPort;
+	uint16_t monthsTensPin;
+	GPIO_TypeDef *monthsOnesPort;
+	uint16_t monthsOnesPin;
+	GPIO_TypeDef *daysTensPort;
+	uint16_t daysTensPin;
+	GPIO_TypeDef *daysOnesPort;
+	uint16_t daysOnesPin;
 } WatchSegmentsGpioConfig_t;
 /**
  * Initializes the segment displays for the watch. Will display blank characters.
@@ -33,4 +51,9 @@ void init_watch_segment_displays(
  * numbers on the watch.
  */
 void displayNumbers(SevenSegDisplayOptionsEnum *digits_to_display);
+
+/**
+ * Displays the current time onto the seven seg display
+ */
+void displayTime();
 #endif // #define __WATCH_SEGMENT_DISPLAYS_H__
