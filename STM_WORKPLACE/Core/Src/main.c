@@ -49,36 +49,12 @@ TIM_HandleTypeDef htim2;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-int i = 0;
-SevenSegDisplayOptionsEnum sev_arr[4];
-MC14511GpioConfig_t mc14511_gpio_config = {
-	  .aPin = MC14511_A_PIN_Pin,
-	  .bPin = MC14511_B_PIN_Pin,
-	  .cPin = MC14511_C_PIN_Pin,
-	  .dPin = MC14511_D_PIN_Pin,
-	  .aPort = MC14511_A_PIN_GPIO_Port,
-	  .bPort = MC14511_B_PIN_GPIO_Port,
-	  .cPort = MC14511_C_PIN_GPIO_Port,
-	  .dPort = MC14511_D_PIN_GPIO_Port,
-};
-
-WatchSegmentsGpioConfig_t watch_segment_gpio_config = {
-	  .hoursTensPort = Cathode_1_GPIO_Port,
-	  .hoursTensPin = Cathode_1_Pin,
-	  .hoursOnesPort = Cathode_2_GPIO_Port,
-	  .hoursOnesPin = Cathode_2_Pin,
-	  .secondsTensPort = Cathode_3_GPIO_Port,
-	  .secondsTensPin = Cathode_3_Pin,
-	  .secondsOnesPort = Cathode_4_GPIO_Port,
-	  .secondsOnesPin = Cathode_4_Pin,
-};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
-static void MX_TIM2_Init(void);
 static void MX_RTC_Init(void);
 /* USER CODE BEGIN PFP */
 
@@ -97,6 +73,48 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  MC14511GpioConfig_t mc14511_gpio_config = {
+	  .aPin = MC14511_A_PIN_Pin,
+	  .bPin = MC14511_B_PIN_Pin,
+	  .cPin = MC14511_C_PIN_Pin,
+	  .dPin = MC14511_D_PIN_Pin,
+	  .aPort = MC14511_A_PIN_GPIO_Port,
+	  .bPort = MC14511_B_PIN_GPIO_Port,
+	  .cPort = MC14511_C_PIN_GPIO_Port,
+	  .dPort = MC14511_D_PIN_GPIO_Port,
+  };
+
+  WatchSegmentsGpioConfig_t watch_segment_gpio_config = {
+	  .hoursTensPort = Cathode_1_TIME_GPIO_Port,
+	  .hoursTensPin = Cathode_1_TIME_Pin,
+	  .hoursOnesPort = Cathode_2_TIME_GPIO_Port,
+	  .hoursOnesPin = Cathode_2_TIME_Pin,
+
+	  .secondsTensPort = Cathode_3_TIME_GPIO_Port,
+	  .secondsTensPin = Cathode_3_TIME_Pin,
+	  .secondsOnesPort = Cathode_4_TIME_GPIO_Port,
+	  .secondsOnesPin = Cathode_4_TIME_Pin,
+
+	  .monthsTensPort = Cathode_1_MMDD_GPIO_Port,
+	  .monthsTensPin = Cathode_1_MMDD_Pin,
+	  .monthsOnesPort = Cathode_2_MMDD_GPIO_Port,
+	  .monthsOnesPin = Cathode_2_MMDD_Pin,
+
+	  .daysTensPort = Cathode_3_MMDD_GPIO_Port,
+	  .daysTensPin = Cathode_3_MMDD_Pin,
+	  .daysOnesPort = Cathode_4_MMDD_GPIO_Port,
+	  .daysOnesPin = Cathode_4_MMDD_Pin,
+
+	  .yearsThousandsPort = Cathode_1_YEAR_GPIO_Port,
+	  .yearsThousandsPin = Cathode_1_YEAR_Pin,
+	  .yearsHundredsPort = Cathode_2_YEAR_GPIO_Port,
+	  .yearsHundredsPin = Cathode_2_YEAR_Pin,
+	  .yearsTensPort = Cathode_3_YEAR_GPIO_Port,
+	  .yearsTensPin = Cathode_3_YEAR_Pin,
+	  .yearsOnesPort = Cathode_4_YEAR_GPIO_Port,
+	  .yearsOnesPin = Cathode_4_YEAR_Pin,
+  };
+  init_watch_segment_displays(&mc14511_gpio_config, &watch_segment_gpio_config);
 
   /* USER CODE END 1 */
 
@@ -119,33 +137,31 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART2_UART_Init();
-  MX_TIM2_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */
-  int time_in_seconds = 7800;
+  RTC_TimeTypeDef gTime = {0};
+  gTime.Hours = 0x09;
+  gTime.Minutes = 0x54;
+
+  RTC_DateTypeDef gDate = {0};
+  gDate.Month = RTC_MONTH_JANUARY;
+  gDate.Date = 0x14;
+  gDate.Year = 0x25;
+
+  HAL_RTC_SetTime(&hrtc, &gTime, RTC_FORMAT_BCD);
+  HAL_RTC_SetDate(&hrtc, &gDate, RTC_FORMAT_BCD);
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  const int seconds_in_a_hour = 3600;
-  const int seconds_in_a_minute = 60;
-  int hours = 0;
-  int minutes = 0;
-
   while (1)
   {
-	int temp = time_in_seconds;
-	hours = 0;
-	minutes = 0;
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	displayNumbers(sev_arr);
-	HAL_Delay(1000);
-	time_in_seconds++;
-
-
+	displayTime();
+	HAL_Delay(10);
   }
   /* USER CODE END 3 */
 }
@@ -164,13 +180,18 @@ void SystemClock_Config(void)
   */
   __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
 
+  /** Configure LSE Drive Capability
+  */
+  HAL_PWR_EnableBkUpAccess();
+  __HAL_RCC_LSEDRIVE_CONFIG(RCC_LSEDRIVE_LOW);
+
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSI;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSE;
+  RCC_OscInitStruct.LSEState = RCC_LSE_ON;
   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
-  RCC_OscInitStruct.LSIState = RCC_LSI_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
   RCC_OscInitStruct.PLL.PLLMUL = RCC_PLLMUL_4;
@@ -195,7 +216,7 @@ void SystemClock_Config(void)
   }
   PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USART2|RCC_PERIPHCLK_RTC;
   PeriphClkInit.Usart2ClockSelection = RCC_USART2CLKSOURCE_PCLK1;
-  PeriphClkInit.RTCClockSelection = RCC_RTCCLKSOURCE_LSI;
+  PeriphClkInit.RTCClockSelection = RCC_RTCCLKSOURCE_LSE;
   if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
   {
     Error_Handler();
@@ -266,64 +287,6 @@ static void MX_RTC_Init(void)
 
 }
 
-/**
-  * @brief TIM2 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_TIM2_Init(void)
-{
-
-  /* USER CODE BEGIN TIM2_Init 0 */
-
-  /* USER CODE END TIM2_Init 0 */
-
-  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
-  TIM_MasterConfigTypeDef sMasterConfig = {0};
-  TIM_OC_InitTypeDef sConfigOC = {0};
-
-  /* USER CODE BEGIN TIM2_Init 1 */
-
-  /* USER CODE END TIM2_Init 1 */
-  htim2.Instance = TIM2;
-  htim2.Init.Prescaler = 488;
-  htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim2.Init.Period = 65535;
-  htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-  htim2.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
-  if (HAL_TIM_Base_Init(&htim2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
-  if (HAL_TIM_ConfigClockSource(&htim2, &sClockSourceConfig) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  if (HAL_TIM_OC_Init(&htim2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
-  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
-  if (HAL_TIMEx_MasterConfigSynchronization(&htim2, &sMasterConfig) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  sConfigOC.OCMode = TIM_OCMODE_TIMING;
-  sConfigOC.Pulse = 0;
-  sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
-  sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-  if (HAL_TIM_OC_ConfigChannel(&htim2, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN TIM2_Init 2 */
-
-  /* USER CODE END TIM2_Init 2 */
-  HAL_TIM_MspPostInit(&htim2);
-
-}
 
 /**
   * @brief USART2 Initialization Function
@@ -377,23 +340,34 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, Cathode_1_Pin|Cathode_2_Pin|Cathode_3_Pin|Cathode_4_Pin
-                          |MC14511_A_PIN_Pin|MC14511_D_PIN_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, Cathode_2_TIME_Pin|Cathode_1_YEAR_Pin|Cathode_2_YEAR_Pin|Cathode_3_YEAR_Pin
+                          |Cathode_4_YEAR_Pin|Cathode_4_TIME_Pin|Cathode_3_TIME_Pin|MC14511_A_PIN_Pin
+                          |MC14511_D_PIN_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, LD3_Pin|MC14511_B_PIN_Pin|MC14511_C_PIN_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, Cathode_4_MMDD_Pin|Cathode_1_MMDD_Pin|Cathode_1_TIME_Pin|MC14511_B_PIN_Pin
+                          |MC14511_C_PIN_Pin|Cathode_2_MMDD_Pin|Cathode_3_MMDD_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : Cathode_1_Pin Cathode_2_Pin Cathode_3_Pin Cathode_4_Pin
-                           MC14511_A_PIN_Pin MC14511_D_PIN_Pin */
-  GPIO_InitStruct.Pin = Cathode_1_Pin|Cathode_2_Pin|Cathode_3_Pin|Cathode_4_Pin
-                          |MC14511_A_PIN_Pin|MC14511_D_PIN_Pin;
+  /*Configure GPIO pins : Cathode_2_TIME_Pin Cathode_1_YEAR_Pin Cathode_2_YEAR_Pin Cathode_3_YEAR_Pin
+                           Cathode_4_YEAR_Pin Cathode_3_TIME_Pin MC14511_A_PIN_Pin MC14511_D_PIN_Pin */
+  GPIO_InitStruct.Pin = Cathode_2_TIME_Pin|Cathode_1_YEAR_Pin|Cathode_2_YEAR_Pin|Cathode_3_YEAR_Pin
+                          |Cathode_4_YEAR_Pin|Cathode_3_TIME_Pin|MC14511_A_PIN_Pin|MC14511_D_PIN_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : LD3_Pin MC14511_B_PIN_Pin MC14511_C_PIN_Pin */
-  GPIO_InitStruct.Pin = LD3_Pin|MC14511_B_PIN_Pin|MC14511_C_PIN_Pin;
+  /*Configure GPIO pin : Cathode_4_TIME_Pin */
+  GPIO_InitStruct.Pin = Cathode_4_TIME_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  HAL_GPIO_Init(Cathode_4_TIME_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : Cathode_4_MMDD_Pin Cathode_1_MMDD_Pin Cathode_1_TIME_Pin MC14511_B_PIN_Pin
+                           MC14511_C_PIN_Pin Cathode_2_MMDD_Pin Cathode_3_MMDD_Pin */
+  GPIO_InitStruct.Pin = Cathode_4_MMDD_Pin|Cathode_1_MMDD_Pin|Cathode_1_TIME_Pin|MC14511_B_PIN_Pin
+                          |MC14511_C_PIN_Pin|Cathode_2_MMDD_Pin|Cathode_3_MMDD_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;

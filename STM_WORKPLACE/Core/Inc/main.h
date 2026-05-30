@@ -31,6 +31,7 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+extern RTC_HandleTypeDef hrtc;
 
 /* USER CODE END Includes */
 
@@ -49,8 +50,6 @@ extern "C" {
 
 /* USER CODE END EM */
 
-void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
-
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
@@ -59,16 +58,26 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define Cathode_1_Pin GPIO_PIN_1
-#define Cathode_1_GPIO_Port GPIOA
+#define Cathode_2_TIME_Pin GPIO_PIN_0
+#define Cathode_2_TIME_GPIO_Port GPIOA
+#define Cathode_1_YEAR_Pin GPIO_PIN_1
+#define Cathode_1_YEAR_GPIO_Port GPIOA
 #define VCP_TX_Pin GPIO_PIN_2
 #define VCP_TX_GPIO_Port GPIOA
-#define Cathode_2_Pin GPIO_PIN_3
-#define Cathode_2_GPIO_Port GPIOA
-#define Cathode_3_Pin GPIO_PIN_4
-#define Cathode_3_GPIO_Port GPIOA
-#define Cathode_4_Pin GPIO_PIN_5
-#define Cathode_4_GPIO_Port GPIOA
+#define Cathode_2_YEAR_Pin GPIO_PIN_3
+#define Cathode_2_YEAR_GPIO_Port GPIOA
+#define Cathode_3_YEAR_Pin GPIO_PIN_4
+#define Cathode_3_YEAR_GPIO_Port GPIOA
+#define Cathode_4_YEAR_Pin GPIO_PIN_5
+#define Cathode_4_YEAR_GPIO_Port GPIOA
+#define Cathode_4_TIME_Pin GPIO_PIN_6
+#define Cathode_4_TIME_GPIO_Port GPIOA
+#define Cathode_3_TIME_Pin GPIO_PIN_7
+#define Cathode_3_TIME_GPIO_Port GPIOA
+#define Cathode_4_MMDD_Pin GPIO_PIN_0
+#define Cathode_4_MMDD_GPIO_Port GPIOB
+#define Cathode_1_MMDD_Pin GPIO_PIN_1
+#define Cathode_1_MMDD_GPIO_Port GPIOB
 #define MC14511_A_PIN_Pin GPIO_PIN_8
 #define MC14511_A_PIN_GPIO_Port GPIOA
 #define MC14511_D_PIN_Pin GPIO_PIN_11
@@ -79,12 +88,16 @@ void Error_Handler(void);
 #define TCK_GPIO_Port GPIOA
 #define VCP_RX_Pin GPIO_PIN_15
 #define VCP_RX_GPIO_Port GPIOA
-#define LD3_Pin GPIO_PIN_3
-#define LD3_GPIO_Port GPIOB
+#define Cathode_1_TIME_Pin GPIO_PIN_3
+#define Cathode_1_TIME_GPIO_Port GPIOB
 #define MC14511_B_PIN_Pin GPIO_PIN_4
 #define MC14511_B_PIN_GPIO_Port GPIOB
 #define MC14511_C_PIN_Pin GPIO_PIN_5
 #define MC14511_C_PIN_GPIO_Port GPIOB
+#define Cathode_2_MMDD_Pin GPIO_PIN_6
+#define Cathode_2_MMDD_GPIO_Port GPIOB
+#define Cathode_3_MMDD_Pin GPIO_PIN_7
+#define Cathode_3_MMDD_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
